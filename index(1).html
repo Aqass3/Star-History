@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#09090d">
+<title>Star History — DEMO</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#09090d;--panel:#14141b;--panel2:#1b1b24;--line:#292933;--red:#e52b3c;--red2:#8f1424;--muted:#92929f;--white:#f4f4f7;--gold:#e7b65b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:88px}
+button,input{font:inherit}button{color:inherit;cursor:pointer;border:0}
+.top{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0b0b10f2;backdrop-filter:blur(12px);z-index:5}
+.topstats{display:flex;align-items:center;gap:9px}.pill{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:7px 10px;font-size:12px;font-weight:700}.coin{color:var(--gold)}.lvl{color:#ff6572}
+.iconbtn{width:34px;height:34px;background:var(--panel2);border:1px solid var(--line);border-radius:50%;font-size:16px}
+main{max-width:680px;margin:auto;padding:18px 16px 28px}.section{display:none}.section.active{display:block}
+h1{font-size:24px;margin:6px 0 5px;letter-spacing:-.5px}h2{font-size:18px;margin:0 0 13px}p.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+.hero{background:linear-gradient(130deg,#351018,#17131b 60%,#101016);border:1px solid #55212b;border-radius:18px;padding:20px;min-height:155px;position:relative;overflow:hidden}
+.hero:after{content:"✦";position:absolute;right:18px;top:12px;color:#ffffff16;font-size:100px}.eyebrow{color:#ff7c88;font-size:10px;letter-spacing:2px;font-weight:800}.hero h1{font-size:26px;max-width:260px}.hero p{font-size:13px;color:#c7b9be;max-width:260px;line-height:1.45}
+.primary{background:linear-gradient(110deg,#ed3446,#a9162b);padding:12px 17px;border-radius:12px;font-weight:800;box-shadow:0 6px 22px #e52b3c35}.secondary{background:var(--panel2);border:1px solid var(--line);padding:10px 13px;border-radius:11px;font-weight:650}.wide{width:100%}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:22px 0 12px}.sectionhead h2{margin:0}
+.genre{border:1px solid var(--line);background:var(--panel);border-radius:14px;margin:10px 0;overflow:hidden}
+.genrehead{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;background:transparent;padding:15px;font-weight:750}.genrehead small{color:var(--muted);font-weight:500;display:block;margin-top:3px}.chev{color:#ff6471;font-size:18px;transition:.2s}.genre.open .chev{transform:rotate(180deg)}
+.genrebody{display:none;padding:0 12px 13px}.genre.open .genrebody{display:block}
+.storygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.story{background:#1d1d26;border:1px solid #30303a;border-radius:12px;overflow:hidden;min-width:0;text-align:left;padding:0}
+.poster{height:92px;display:flex;align-items:center;justify-content:center;font-size:34px;position:relative;background:linear-gradient(135deg,#25202a,#501b29 55%,#101017)}
+.poster:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#09090dbb,transparent 65%)}
+.poster span{z-index:1;filter:drop-shadow(0 3px 8px #000)}
+.storyname{padding:9px 9px 10px;font-size:12px;font-weight:750;line-height:1.3}
+.allgenre{display:block;text-align:right;color:#ff7580;background:transparent;font-size:12px;font-weight:750;padding:12px 2px 0}
+.search{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:white;margin:8px 0 13px;outline:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.muted{color:var(--muted)}.small{font-size:12px}
+.avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#7b1b2a,#24151c);font-size:24px;border:2px solid #9d3442}
+.progress{height:8px;border-radius:20px;background:#30303a;overflow:hidden;margin:10px 0 5px}.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e52b3c,#ff8a91);border-radius:20px}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--panel2);border-radius:12px;padding:12px 8px;text-align:center}.stat b{font-size:18px;display:block}.stat span{font-size:10px;color:var(--muted)}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#101016f5;border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr 1fr;gap:3px;backdrop-filter:blur(14px)}
+.nav{background:transparent;color:#888895;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:55px;font-size:10px;font-weight:650;border-radius:12px}
+.nav .ni{font-size:19px;line-height:22px}.nav.active{color:#fff}.nav.active .ni{color:#ff6572}
+.nav.play{transform:none;color:#fff;font-weight:850}.nav.play .ni{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f13b4c,#8e1225);font-size:22px;box-shadow:0 0 18px #e52b3c75;border:2px solid #ff6672}.nav.play.active .ni{box-shadow:0 0 24px #ff334c}
+.empty{text-align:center;padding:35px 18px;color:var(--muted);background:var(--panel);border:1px dashed #383843;border-radius:15px}
+.modalback{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;z-index:20}.modalback.show{display:flex}.modal{width:100%;max-width:680px;margin:auto auto 0;background:#17171f;border:1px solid #393943;border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));max-height:82vh;overflow:auto}.close{float:right;background:#2a2a34;border-radius:50%;width:30px;height:30px}
+.version{text-align:center;color:#666672;font-size:10px;letter-spacing:.7px;margin:28px 0 4px}
+.notice{font-size:11px;color:#a9a9b4;line-height:1.45;margin-top:12px}
+@media(min-width:600px){.bottom{left:50%;transform:translateX(-50%);width:min(100%,680px);border-radius:16px 16px 0 0}.poster{height:115px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="topstats"><span class="pill coin">✦ <b id="headCoins">0</b> AQS</span><span class="pill lvl">LVL <b id="headLevel">0</b></span></div>
+ <button class="iconbtn" aria-label="Уведомления" onclick="toast('Уведомлений пока нет')">♢</button>
+</header>
+<main>
+<section class="section active" id="home">
+ <div class="hero"><div class="eyebrow">STAR HISTORY</div><h1>Истории, которые не дают уснуть</h1><p>Мистика, тайны и истории за гранью привычного.</p><button class="primary" onclick="go('catalog')">Открыть каталог →</button></div>
+ <div class="sectionhead"><h2>Популярное</h2><button class="allgenre" onclick="go('catalog')">Весь каталог →</button></div>
+ <div id="homeStories" class="storygrid"></div>
+</section>
+<section class="section" id="catalog">
+ <h1>Каталог</h1><p class="sub">Выбери жанр и найди свою следующую историю.</p>
+ <input class="search" id="search" placeholder="⌕  Поиск историй..." oninput="renderCatalog()">
+ <div id="genres"></div>
+</section>
+<section class="section" id="watch">
+ <h1>Смотреть</h1><p class="sub">Твой раздел просмотра историй.</p>
+ <div class="empty"><div style="font-size:32px;margin-bottom:10px">▶</div><b>Скоро здесь появятся истории</b><p class="small">Содержимое этого раздела добавим по твоему описанию.</p></div>
+</section>
+<section class="section" id="game">
+ <h1>ИГРАТЬ</h1><p class="sub">Игровой раздел Star History.</p>
+ <div class="empty"><div style="font-size:32px;margin-bottom:10px">🎮</div><b>Игры скоро появятся</b><p class="small">Пока готовим этот раздел.</p></div>
+</section>
+<section class="section" id="premium">
+ <h1>Premium</h1><p class="sub">Больше историй и особые привилегии.</p>
+ <div class="card" style="background:linear-gradient(145deg,#302218,#17171f 70%);border-color:#72512d">
+  <div class="eyebrow" style="color:var(--gold)">STAR HISTORY PREMIUM</div><h2 style="font-size:25px;margin:9px 0">Открой больше</h2>
+  <p class="small">• Доступ к видео на 7 дней раньше<br>• Двойные награды за ежедневные квесты<br>• Особые значки профиля<br>• Эксклюзивные истории</p>
+  <div class="row" style="margin-top:18px"><b style="font-size:22px;color:var(--gold)">50 ⭐</b><button class="primary" onclick="toast('Покупка Premium будет подключена позже')">Получить Premium</button></div>
+  <div class="notice">Демонстрационный экран. Оплата Telegram Stars пока не подключена. Срок подписки уточним отдельно.</div>
+ </div>
+</section>
+<section class="section" id="profile">
+ <h1>Профиль</h1><p class="sub">Твой аккаунт Star History.</p>
+ <div class="card">
+  <div class="row"><div class="row" style="justify-content:flex-start"><div class="avatar" id="avatar">👤</div><div><b id="profileName">Гость</b><div class="small muted" id="profileTag">Telegram аккаунт</div></div></div><span class="pill lvl">LVL <b id="profileLevel">0</b></span></div>
+  <div style="margin-top:18px"><div class="row"><b>Уровень <span id="levelText">0</span></b><span class="small muted"><span id="xpNow">0</span> / <span id="xpNeed">100</span> XP</span></div><div class="progress"><i id="xpBar"></i></div><div class="small muted">Опыт начисляется за просмотр историй и задания.</div></div>
+ </div>
+ <div class="statgrid"><div class="stat"><b id="profileCoins">0</b><span>БАЛАНС AQS</span></div><div class="stat"><b id="profileStories">0</b><span>ИСТОРИЙ</span></div><div class="stat"><b id="profileAchievements">0</b><span>ДОСТИЖЕНИЙ</span></div></div>
+ <div class="card"><div class="row"><b>Достижения</b><span class="small muted">Скоро</span></div><p class="small muted">Здесь появятся значки и награды за особые задания.</p></div>
+ <div class="card"><div class="row"><b>История просмотров</b><span class="small muted" id="historyCount">0</span></div><div id="historyList" class="small muted" style="margin-top:10px">Ты ещё не смотрел истории.</div></div>
+ <button class="secondary wide" onclick="toast('Настройки аккаунта появятся позже')">Настройки аккаунта</button>
+ <div class="version">DEMO v0.01</div>
+</section>
+</main>
+<nav class="bottom">
+ <button class="nav active" data-tab="home" onclick="go('home')"><span class="ni">⌂</span><span>Смотреть</span></button>
+ <button class="nav" data-tab="catalog" onclick="go('catalog')"><span class="ni">▤</span><span>Каталог</span></button>
+ <button class="nav play" data-tab="game" onclick="go('game')"><span class="ni">▶</span><span>ИГРАТЬ</span></button>
+ <button class="nav" data-tab="premium" onclick="go('premium')"><span class="ni">♛</span><span>Премиум</span></button>
+ <button class="nav" data-tab="profile" onclick="go('profile')"><span class="ni">♙</span><span>Профиль</span></button>
+</nav>
+<div class="modalback" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div>
+<div id="toast" style="position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#33333d;padding:10px 15px;border-radius:12px;font-size:12px;display:none;z-index:30;max-width:90%;text-align:center"></div>
+<script>
+const stories=[
+ {id:'s1',title:'Деревня без карты',genre:'Мистика',emoji:'🌫️',desc:'На старой карте нет этой деревни. Но каждую ночь в ней загораются окна.'},
+ {id:'s2',title:'Не отвечай в 03:00',genre:'Мистика',emoji:'📞',desc:'Каждую ночь ровно в 03:00 телефон получает звонок с неизвестного номера.'},
+ {id:'s3',title:'Последний маршрут',genre:'Мистика',emoji:'🚌',desc:'Автобус свернул на дорогу, которой не было в расписании.'},
+ {id:'s4',title:'Дом на окраине',genre:'Мистика',emoji:'🏚️',desc:'Соседи уверяют, что этот дом пустует уже много лет.'},
+ {id:'s5',title:'Шёпот за стеной',genre:'Паранормальное',emoji:'👁️',desc:'Новый жилец слышит тихий голос из-за стены.'},
+ {id:'s6',title:'Комната 13',genre:'Паранормальное',emoji:'🚪',desc:'В гостинице нет тринадцатого номера. Но ключ почему-то существует.'},
+ {id:'s7',title:'Тень в коридоре',genre:'Паранормальное',emoji:'🕯️',desc:'Камера каждый вечер фиксирует силуэт в пустом коридоре.'},
+ {id:'s8',title:'Сигнал из леса',genre:'Паранормальное',emoji:'📻',desc:'Старое радио ловит передачу, которой не должно быть.'},
+ {id:'s9',title:'За гранью сна',genre:'Психологический хоррор',emoji:'🌘',desc:'Герой замечает, что его сны начинают повторяться наяву.'},
+ {id:'s10',title:'Пустой этаж',genre:'Психологический хоррор',emoji:'🛗',desc:'Лифт иногда останавливается на этаже, которого нет.'}
+];
+const genres=['Все истории','Мистика','Паранормальное','Психологический хоррор'];
+let state={xp:0,level:0,coins:0,watched:[],history:[]};
+try{const saved=JSON.parse(localStorage.getItem('starHistoryDemo')||'null');if(saved)state={...state,...saved}}catch(e){}
+function save(){try{localStorage.setItem('starHistoryDemo',JSON.stringify(state))}catch(e){}}
+function tgUser(){try{return window.Telegram?.WebApp?.initDataUnsafe?.user||null}catch(e){return null}}
+function setupUser(){const u=tgUser();if(u){document.getElementById('profileName').textContent=[u.first_name,u.last_name].filter(Boolean).join(' ')||'Пользователь';document.getElementById('profileTag').textContent=u.username?'@'+u.username:'Telegram аккаунт';if(u.photo_url){document.getElementById('avatar').innerHTML='<img src="'+u.photo_url+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">'}else document.getElementById('avatar').textContent=(u.first_name||'👤').slice(0,1).toUpperCase()}else{document.getElementById('profileName').textContent='Гость';document.getElementById('profileTag').textContent='Открой через Telegram для имени профиля'}}
+function go(id){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='profile')renderProfile();window.scrollTo({top:0,behavior:'smooth'});if(window.Telegram?.WebApp)window.Telegram.WebApp.HapticFeedback?.selectionChanged?.()}
+function renderCatalog(){const q=(document.getElementById('search')?.value||'').toLowerCase();const host=document.getElementById('genres');host.innerHTML='';genres.forEach((g,i)=>{const items=stories.filter(s=>(g==='Все истории'||s.genre===g)&&(!q||s.title.toLowerCase().includes(q)||s.genre.toLowerCase().includes(q)));if(!items.length)return;const box=document.createElement('div');box.className='genre';box.innerHTML='<button class="genrehead" onclick="toggleGenre('+i+')"><span>'+g+'<small>'+items.length+' историй</small></span><span class="chev">⌄</span></button><div class="genrebody"><div class="storygrid">'+items.slice(0,4).map(storyCard).join('')+'</div><button class="allgenre" onclick="showGenreAll('+i+')">Посмотреть все ('+g+') →</button></div>';host.appendChild(box)})}
+function toggleGenre(i){const boxes=[...document.querySelectorAll('.genre')];const target=boxes.find((b)=>b.querySelector('.genrehead').innerText.startsWith(genres[i]));if(!target)return;const was=target.classList.contains('open');boxes.forEach(b=>b.classList.remove('open'));if(!was)target.classList.add('open')}
+function showGenreAll(i){const g=genres[i];const arr=stories.filter(s=>g==='Все истории'||s.genre===g);openModal('<h2>'+g+'</h2><div class="storygrid">'+arr.map(storyCard).join('')+'</div>')}
+function storyCard(s){return `<button class="story" onclick="openStory('${s.id}')"><div class="poster"><span>${s.emoji}</span></div><div class="storyname">${s.title}</div></button>`}
+function openStory(id){const s=stories.find(x=>x.id===id);if(!s)return;const seen=state.watched.includes(id);openModal(`<div class="poster" style="height:145px;border-radius:14px;margin:15px 0"><span style="font-size:52px">${s.emoji}</span></div><div class="eyebrow">${s.genre.toUpperCase()}</div><h2 style="margin-top:8px">${s.title}</h2><p class="muted">${s.desc}</p><button class="primary wide" onclick="watchStory('${id}')">${seen?'Открыть историю':'Посмотреть историю'}</button>${seen?'<p class="notice">Опыт за эту историю уже получен.</p>':'<p class="notice">В демоверсии просмотр отмечается как завершённый и начисляет 10 XP один раз.</p>'}`)}
+function openModal(content){document.getElementById('modalContent').innerHTML=content;document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+let toastTimer;function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2300)}
+function renderProfile(){const need=100;document.getElementById('headCoins').textContent=state.coins;document.getElementById('headLevel').textContent=state.level;document.getElementById('profileLevel').textContent=state.level;document.getElementById('levelText').textContent=state.level;document.getElementById('xpNow').textContent=state.xp;document.getElementById('xpNeed').textContent=need;document.getElementById('xpBar').style.width=(state.xp/need*100)+'%';document.getElementById('profileCoins').textContent=state.coins;document.getElementById('profileStories').textContent=state.watched.length;document.getElementById('profileAchievements').textContent='0';document.getElementById('historyCount').textContent=state.history.length;document.getElementById('historyList').innerHTML=state.history.length?state.history.map(t=>'• '+t).join('<br>'):'Ты ещё не смотрел истории.'}
+function renderHome(){document.getElementById('homeStories').innerHTML=stories.slice(0,4).map(storyCard).join('')}
+if(window.Telegram?.WebApp){window.Telegram.WebApp.ready();window.Telegram.WebApp.expand();window.Telegram.WebApp.setHeaderColor?.('#0b0b10');window.Telegram.WebApp.setBackgroundColor?.('#09090d')}
+setupUser();renderCatalog();renderHome();renderProfile();
+</script>
+</body></html>
